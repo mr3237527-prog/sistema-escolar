@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Aprender Mais</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --main-blue: #1a73e8;
+            --dark-blue: #1557b0;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        /* Card de Login com Animação */
+        .login-container {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-area h1 {
+            color: var(--main-blue);
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .logo-area p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        /* Inputs Estilizados */
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+            margin-left: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid #f1f5f9;
+            border-radius: 12px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.3s;
+            background: #f8fafc;
+        }
+
+        input:focus {
+            border-color: var(--main-blue);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.1);
+        }
+
+        /* Botão Interativo */
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--main-blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: var(--dark-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 115, 232, 0.3);
+        }
+
+        button:active { transform: translateY(0); }
+
+        #error-msg {
+            color: #e73c7e;
+            font-size: 13px;
+            margin-top: 15px;
+            min-height: 20px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="logo-area">
+            <h1>Aprender Mais</h1>
+            <p>Cursos Profissionalizante</p>
+        </div>
+
+        <div class="input-group">
+            <label>UTILIZADOR</label>
+            <input type="text" id="user" placeholder="usuário" autocomplete="off">
+        </div>
+
+        <div class="input-group">
+            <label>SENHA</label>
+            <input type="password" id="pass" placeholder="••••••••">
+        </div>
+
+        <button onclick="fazerLogin()">Entrar no Sistema</button>
+        
+        <p id="error-msg"></p>
+    </div>
+
+    <script>
+        // Função de Login
+        function fazerLogin() {
+            const user = document.getElementById('user').value;
+            const pass = document.getElementById('pass').value;
+            const msg = document.getElementById('error-msg');
+
+            // Credenciais Padrão (Pode alterar aqui)
+            if (user === "admin" && pass === "123") {
+                // Guarda a sessão no navegador
+                sessionStorage.setItem('autenticado', 'true');
+                // Redireciona para o ficheiro do sistema
+                window.location.href = "sistema.html";
+            } else {
+                msg.innerText = "Utilizador ou senha incorretos.";
+                // Limpa o erro após 3 segundos
+                setTimeout(() => { msg.innerText = ""; }, 3000);
+            }
+        }
+
+        // Permite entrar ao pressionar a tecla "Enter"
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                fazerLogin();
+            }
+        });
+    </script>
+</body>
+</html>

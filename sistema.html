@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprender Mais | Secretaria Académica</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a73e8; --success: #10b981; --danger: #f43f5e; --warning: #f59e0b;
+            --bg: #f8fafc; --white: #ffffff; --text: #1e293b; --border: #e2e8f0;
+            --word: #2b579a; --excel: #217346; --ppoint: #d24726;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { display: flex; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* Sidebar */
+        nav { width: 260px; background: var(--white); height: 100vh; padding: 30px 20px; position: fixed; box-shadow: 4px 0 20px rgba(0,0,0,0.02); }
+        .logo { font-size: 18px; font-weight: 600; color: var(--primary); margin-bottom: 40px; text-align: center; border-bottom: 2px solid var(--bg); padding-bottom: 15px; }
+        nav ul { list-style: none; }
+        nav li { padding: 14px 18px; margin-bottom: 8px; border-radius: 12px; cursor: pointer; transition: 0.3s; font-size: 13px; font-weight: 500; color: #64748b; }
+        nav li:hover, nav li.active { background: var(--primary); color: white; }
+
+        /* Main */
+        main { flex: 1; margin-left: 260px; padding: 40px; }
+        .card { background: var(--white); padding: 35px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); display: none; }
+        .card.active { display: block; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Filtros e Formulários */
+        .header-sec { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; gap: 20px; }
+        .search-box { display: flex; gap: 10px; background: #f1f5f9; padding: 15px; border-radius: 15px; flex: 1; }
+        input, select { padding: 10px 15px; border: 2px solid var(--border); border-radius: 10px; outline: none; font-size: 14px; }
+        button { padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; }
+        
+        /* Tabela */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 12px; font-size: 11px; color: #64748b; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; }
+        td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+
+        /* Badges de Status */
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+        .st-ativo { background: #dcfce7; color: var(--success); }
+        .st-inativo { background: #fee2e2; color: var(--danger); }
+        .st-formado { background: #e0e7ff; color: var(--primary); }
+        
+        /* Notas Coloridas */
+        .nota-box { 
+            display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; 
+            border-radius: 6px; margin: 2px; font-size: 10px; font-weight: 600; 
+            color: white; border: none; cursor: pointer; min-width: 80px; justify-content: center;
+        }
+        .mod-word { background-color: var(--word); }
+        .mod-excel { background-color: var(--excel); }
+        .mod-ppoint { background-color: var(--ppoint); }
+        .mod-default { background-color: #64748b; }
+
+        .btn-status-group { display: flex; gap: 3px; }
+        .btn-s { padding: 5px 8px; font-size: 9px; border-radius: 6px; border: 1px solid #ddd; cursor: pointer; background: white; }
+        .btn-s:hover { background: #f8fafc; border-color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">APRENDER MAIS<br><small>SISTEMA ESCOLAR</small></div>
+    <ul>
+        <li onclick="nav('t-estrutura', this)">🏫 Criar Turmas & Cursos</li>
+        <li onclick="nav('t-alunos', this)" class="active">👤 Secretaria Acadêmica</li>
+        <li onclick="nav('t-chamada', this)">📝 Lançar Chamada</li>
+        <li onclick="nav('t-historico', this)">🔍 Histórico</li>
+    </ul>
+</nav>
+
+<main>
+    <div id="t-estrutura" class="card">
+        <h2>Gestão de Turmas</h2>
+        <div class="search-box">
+            <input type="text" id="new-turma-name" placeholder="Nome da Turma" style="flex:1">
+            <button onclick="addTurma()">Criar Turma</button>
+        </div>
+        <div id="lista-turmas-estrutura"></div>
+    </div>
+
+    <div id="t-alunos" class="card active">
+        <h2>Secretaria Acadêmica</h2>
+        
+        <div class="header-sec">
+            <div class="search-box">
+                <select id="filtro-turma-sec" onchange="renderAlunos()">
+                    <option value="">Filtrar por Turma...</option>
+                </select>
+            </div>
+            <div class="search-box" style="background: #e2e8f0;">
+                <input type="text" id="nome-aluno" placeholder="Nome do Aluno">
+                <button onclick="addAluno()">Matricular</button>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>Aluno</th><th>Status</th><th>Notas dos Módulos</th><th>Alterar Status</th></tr>
+            </thead>
+            <tbody id="corpo-alunos">
+                <tr><td colspan="4" style="text-align:center; padding:40px; color:#94a3b8">Selecione uma turma para listar os alunos.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="t-chamada" class="card">
+        <h2>Lançar Chamada</h2>
+        <div class="search-box">
+            <select id="sel-turma-ch" onchange="renderChamada()" style="flex:1"></select>
+            <input type="date" id="data-ch" onchange="renderChamada()">
+        </div>
+        <div id="area-chamada"></div>
+    </div>
+
+    <div id="t-historico" class="card">
+        <h2>Histórico de Presença</h2>
+        <div class="search-box">
+            <select id="f-turma" onchange="filtrar()" style="flex:1"></select>
+            <input type="date" id="f-data" onchange="filtrar()">
+        </div>
+        <div id="res-historico"></div>
+    </div>
+</main>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('APRENDER_MAIS_SEC')) || { turmas: [], alunos: [], chamadas: [] };
+    const save = () => localStorage.setItem('APRENDER_MAIS_SEC', JSON.stringify(db));
+
+    function nav(id, el) {
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('nav li').forEach(l => l.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        el.classList.add('active');
+        atualizarSelects();
+        if(id === 't-estrutura') renderEstrutura();
+        if(id === 't-alunos') renderAlunos();
+    }
+
+    function addTurma() {
+        const nome = document.getElementById('new-turma-name').value;
+        if(nome) { db.turmas.push({ nome, modulos: [] }); save(); renderEstrutura(); atualizarSelects(); document.getElementById('new-turma-name').value = ""; }
+    }
+
+    function addModulo(tIdx) {
+        const mod = prompt("Nome do Módulo (Ex: Word, Excel, Power Point):");
+        if(mod) { db.turmas[tIdx].modulos.push(mod); save(); renderEstrutura(); }
+    }
+
+    function renderEstrutura() {
+        document.getElementById('lista-turmas-estrutura').innerHTML = db.turmas.map((t, i) => `
+            <div style="background:#fff; border:1px solid #eee; border-radius:12px; padding:15px; margin-bottom:10px">
+                <div style="display:flex; justify-content:space-between">
+                    <strong>${t.nome}</strong>
+                    <button onclick="addModulo(${i})" style="padding:4px 8px; font-size:10px">+ Módulo</button>
+                </div>
+                <div style="margin-top:10px">${t.modulos.map(m => `<span class="badge" style="background:#f1f5f9; color:#475569; margin-right:5px">${m}</span>`).join('')}</div>
+            </div>
+        `).join('');
+    }
+
+    function atualizarSelects() {
+        const opts = db.turmas.map(t => `<option value="${t.nome}">${t.nome}</option>`).join('');
+        document.getElementById('filtro-turma-sec').innerHTML = '<option value="">Filtrar por Turma...</option>' + opts;
+        document.getElementById('sel-turma-ch').innerHTML = '<option value="">Turma para Chamada...</option>' + opts;
+        document.getElementById('f-turma').innerHTML = '<option value="">Escolha a Turma...</option>' + opts;
+    }
+
+    function addAluno() {
+        const n = document.getElementById('nome-aluno').value;
+        const t = document.getElementById('filtro-turma-sec').value;
+        if(!t) return alert("Selecione uma turma primeiro!");
+        if(n) { db.alunos.push({ nome: n, turma: t, status: 'Ativo', notas: {} }); save(); renderAlunos(); document.getElementById('nome-aluno').value = ""; }
+    }
+
+    function getModClass(mod) {
+        const m = mod.toLowerCase();
+        if(m.includes('word')) return 'mod-word';
+        if(m.includes('excel')) return 'mod-excel';
+        if(m.includes('power point') || m.includes('powerpoint')) return 'mod-ppoint';
+        return 'mod-default';
+    }
+
+    function renderAlunos() {
+        const filtro = document.getElementById('filtro-turma-sec').value;
+        const corpo = document.getElementById('corpo-alunos');
+        
+        if(!filtro) {
+            corpo.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:40px; color:#94a3b8">Selecione uma turma para listar os alunos.</td></tr>';
+            return;
+        }
+
+        const alunosFiltrados = db.alunos.filter(a => a.turma === filtro);
+
+        if(alunosFiltrados.length === 0) {
+            corpo.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:40px; color:#94a3b8">Nenhum aluno matriculado nesta turma.</td></tr>';
+            return;
+        }
+
+        corpo.innerHTML = alunosFiltrados.map((al) => {
+            // Encontrar o index real no db original para as funções de update
+            const realIdx = db.alunos.findIndex(a => a === al);
+            const tObj = db.turmas.find(t => t.nome === al.turma);
+            const notasHtml = tObj ? tObj.modulos.map(m => `
+                <button class="nota-box ${getModClass(m)}" onclick="setNota(${realIdx}, '${m}')">
+                    ${m}: ${al.notas[m] || '0'}
+                </button>
+            `).join('') : '';
+
+            return `<tr>
+                <td><b>${al.nome}</b></td>
+                <td><span class="badge st-${al.status.toLowerCase()}">${al.status}</span></td>
+                <td>${notasHtml}</td>
+                <td>
+                    <div class="btn-status-group">
+                        <button class="btn-s" onclick="upStatus(${realIdx}, 'Ativo')">ATIVAR</button>
+                        <button class="btn-s" onclick="upStatus(${realIdx}, 'Inativo')">INATIVAR</button>
+                        <button class="btn-s" onclick="upStatus(${realIdx}, 'Formado')">FORMAR</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function upStatus(idx, s) { db.alunos[idx].status = s; save(); renderAlunos(); }
+    function setNota(idx, mod) { const n = prompt(`Nota de ${mod}:`); if(n) { db.alunos[idx].notas[mod] = n; save(); renderAlunos(); } }
+
+    function renderChamada() {
+        const t = document.getElementById('sel-turma-ch').value;
+        const d = document.getElementById('data-ch').value;
+        const area = document.getElementById('area-chamada');
+        if(!t || !d) return;
+        const ativos = db.alunos.filter(a => a.turma === t && a.status === 'Ativo');
+        area.innerHTML = ativos.map((a, i) => `
+            <div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid #eee">
+                <span>${a.nome}</span>
+                <select id="p-${i}"><option value="P">Presença</option><option value="F">Falta</option></select>
+            </div>
+        `).join('') + `<button onclick="salvarCh('${t}','${d}')" style="width:100%; margin-top:15px">Gravar Chamada</button>`;
+    }
+
+    function salvarCh(t, d) {
+        const ativos = db.alunos.filter(a => a.turma === t && a.status === 'Ativo');
+        const lista = ativos.map((a, i) => ({ nome: a.nome, s: document.getElementById(`p-${i}`).value }));
+        db.chamadas = db.chamadas.filter(c => !(c.turma === t && c.data === d));
+        db.chamadas.push({ turma: t, data: d, lista });
+        save(); alert("Chamada Gravada!");
+    }
+
+    function filtrar() {
+        const t = document.getElementById('f-turma').value;
+        const d = document.getElementById('f-data').value;
+        const rec = db.chamadas.find(c => c.turma === t && c.data === d);
+        document.getElementById('res-historico').innerHTML = rec ? `<table>${rec.lista.map(r => `<tr><td>${r.nome}</td><td>${r.s}</td></tr>`).join('')}</table>` : "Sem registros.";
+    }
+
+    document.getElementById('data-ch').valueAsDate = new Date();
+    document.getElementById('f-data').valueAsDate = new Date();
+    atualizarSelects();
+</script>
+</body>
+</html>
